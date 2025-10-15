@@ -1,0 +1,7 @@
+# Archivo: .htaccess
+RewriteEngine On
+RewriteBase /papa/  <-- ¡IMPORTANTE! Ajusta la base a tu subdirectorio
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /papa/index.html [L] <-- ¡IMPORTANTE! Ajusta la ruta de destino

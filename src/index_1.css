@@ -1,0 +1,70 @@
+/* src/index.css (Versión Moderna y Corregida) */
+
+:root {
+  /* ============ PALETA MODERNA ============ */
+  --color-fondo: #1A1A1A;          /* Fondo Principal Oscuro */
+  --color-texto: #FFFFFF;          /* Texto Blanco */
+  --color-primario: #00C49F;       /* Acento (Verde Esmeralda/Teal) */
+  --color-secundario: #333333;     /* Fondos de Header/Tarjetas */
+  --color-gris-claro: #AAAAAA;     /* Textos secundarios */
+  --fuente-base: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  /* ======================================== */
+
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark; /* Forzamos el tema oscuro */
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: var(--color-primario); /* Enlaces con color de acento */
+  text-decoration: none; /* Enlaces limpios sin subrayado */
+}
+a:hover {
+  color: #00e0a5; /* Un tono más claro del acento para el hover */
+}
+
+body {
+  margin: 0;
+  padding: 0; /* Aseguramos que no haya padding extra */
+  /* ELIMINAMOS display: flex y place-items: center para que el header inicie arriba */
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1, h2, h3 {
+  /* Heredan color-texto de :root */
+  line-height: 1.1;
+  color: var(--color-texto);
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: var(--color-primario); /* Botones de acción en Esmeralda */
+  color: #1A1A1A; /* Texto oscuro en botón para contraste */
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+button:hover {
+  background-color: #009c80; /* Tono más oscuro al pasar el mouse */
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* El media query de light-scheme se puede eliminar si solo usaremos el tema oscuro */
+/* @media (prefers-color-scheme: light) { ... } */
