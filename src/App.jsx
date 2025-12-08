@@ -1,57 +1,85 @@
-import React, { useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { ToastContainer } from 'react-toastify';
 import Layout from './components/Layout/Layout';
+import ProductCatalog from './components/Products/ProductCatalog';
 import ProductList from './components/Products/ProductList';
 import ProductDetail from './components/Products/ProductDetail';
 import Cart from './components/Cart/Cart';
 import Login from './components/Auth/Login';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
+import AdminRoute from './components/Auth/AdminRoute';
 
-// Componentes simples para las rutas protegidas
-const Dashboard = () => <h1>Panel de Usuario - ¡Ruta Protegida!</h1>;
-const Checkout = () => <h1>Checkout - ¡Procesando Pago!</h1>;
+const Dashboard = () => (
+  <section className="glass-panel p-4 text-center">
+    <Helmet>
+      <title>Panel privado | LFC Store</title>
+    </Helmet>
+    <h1 className="h4 mb-3">Panel de usuario</h1>
+    <p>Accediste a una ruta protegida gracias al sistema de autenticación.</p>
+  </section>
+);
+
+const Checkout = () => (
+  <section className="glass-panel p-4 text-center">
+    <Helmet>
+      <title>Checkout | LFC Store</title>
+    </Helmet>
+    <h1 className="h4 mb-3">Checkout en proceso</h1>
+    <p>Simulá el flujo de pago o vuelve al carrito para editarlo.</p>
+  </section>
+);
 
 function App() {
-  // Simulación de autenticación (Requerimiento #4)
-  // Cambia a 'false' para probar la ruta protegida
-  const [isAuthenticated, setIsAuthenticated] = useState(false); 
-
-  const handleLogin = (status) => {
-    setIsAuthenticated(status);
-  };
-
   return (
-    <Layout isAuthenticated={isAuthenticated} onLogout={() => handleLogin(false)}>
+    <Layout>
+      <Helmet>
+        <title>LFC Store | Catálogo pastel</title>
+        <meta name="description" content="Explorá productos, gestioná tu carrito y administra el stock con MockAPI." />
+      </Helmet>
       <Routes>
-        {/* Rutas principales (Requerimiento #3) */}
-        <Route path="/" element={<ProductList />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/login" element={<Login onLogin={() => handleLogin(true)} />} />
-        
-        {/* Ruta Dinámica (Requerimiento #4) */}
-        <Route path="/product/:productId" element={<ProductDetail />} />
-        
-        {/* Rutas Protegidas (Requerimiento #4) */}
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
+        <Route path="/" element={<ProductCatalog />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/cart"
+          element={(
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          )}
+        />
+        <Route
+          path="/admin"
+          element={(
+            <AdminRoute>
+              <ProductList />
+            </AdminRoute>
+          )}
+        />
+        <Route
+          path="/product/:productId"
+          element={<ProductDetail />}
+        />
+        <Route
+          path="/dashboard"
+          element={(
+            <ProtectedRoute>
               <Dashboard />
             </ProtectedRoute>
-          } 
+          )}
         />
-        <Route 
-          path="/checkout" 
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
+        <Route
+          path="/checkout"
+          element={(
+            <ProtectedRoute>
               <Checkout />
             </ProtectedRoute>
-          } 
+          )}
         />
-        
-        {/* Manejo de rutas no encontradas */}
-        <Route path="*" element={<h1>404 - Página no encontrada</h1>} />
+        <Route path="*" element={<p>404 - Página no encontrada</p>} />
       </Routes>
+      <ToastContainer position="bottom-right" autoClose={2000} pauseOnHover={false} />
     </Layout>
   );
 }

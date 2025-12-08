@@ -11,14 +11,14 @@
 //}) 
 
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  
-  // ¡Comentamos esta línea!  base: '/papa/',  ya que FUERZA LA RUTA ABSOLUTA DEL SUBDIRECTORIO
-  // para local o web segun corresponda 
- base: '/papa/', 
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react()],
+    base: env.VITE_PUBLIC_BASE || '/',
+  }
 })

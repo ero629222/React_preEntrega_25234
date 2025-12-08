@@ -1,55 +1,93 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { FiArrowLeft, FiShoppingCart } from 'react-icons/fi';
+import { toast } from 'react-toastify';
 import { useCart } from '../../context/CartContext';
+import { getProductById } from '../../services/productService';
+import { translateCategory } from '../../utils/categoryLabels';
 
 function ProductDetail() {
-  const { productId } = useParams(); // Obtener parámetro dinámico
+  const { productId } = useParams();
+  const navigate = useNavigate();
   const { addToCart } = useCart();
-  
+
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProduct = async () => {
+      setIsLoading(true);
+      setError('');
       try {
-        // Llamada a API específica por ID
-        const response = await axios.get(`https://fakestoreapi.com/products/${productId}`);
-        setProduct(response.data);
+        const response = await getProductById(productId);
+        setProduct(response);
       } catch (err) {
-        console.error("Error al obtener detalle:", err);
-        setError("Producto no encontrado o error en la conexión.");
+        console.error('Error al obtener detalle:', err);
+        setError('Producto no encontrado o error en la conexión.');
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchProduct();
-  }, [productId]); // Se ejecuta al cargar y si cambia el ID
+  }, [productId]);
+
+  const handleAddToCart = () => {
+    addToCart(product);
+    toast.success(`${product.title} sumado al carrito`);
+  };
+
+  const handleGoBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   if (isLoading) {
-    return <h2>Cargando detalles del producto...</h2>;
+    return <p>Cargando detalles del producto...</p>;
   }
 
   if (error) {
-    return <h2 style={{ color: 'red' }}>Error: {error}</h2>;
+    return (
+      <div className="glass-panel p-4 text-center">
+        <p className="text-danger">{error}</p>
+        <button type="button" className="btn btn-outline-dark d-inline-flex align-items-center gap-2" onClick={handleGoBack}>
+          <FiArrowLeft aria-hidden="true" /> Volver
+        </button>
+      </div>
+    );
   }
 
   return (
-    <div style={{ padding: '20px', display: 'flex', gap: '40px', maxWidth: '900px', margin: '0 auto', border: '1px solid #eee', borderRadius: '8px' }}>
-      <img src={product.image} alt={product.title} style={{ width: '40%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }} />
-      <div>
-        <h1>{product.title}</h1>
-        <p style={{ color: '#555' }}>Categoría: {product.category}</p>
-        <p>{product.description}</p>
-        <h2>${product.price.toFixed(2)}</h2>
-        <p style={{ fontWeight: 'bold' }}>Rating: {product.rating.rate} ({product.rating.count} reviews)</p>
-        <button onClick={() => addToCart(product)} style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer', backgroundColor: 'teal', color: 'white', border: 'none', borderRadius: '4px' }}>
-          Añadir al Carrito
-        </button>
+    <section className="glass-panel p-4">
+      <Helmet>
+        <title>{product.title} | LFC Store</title>
+        <meta name="description" content={product.description ?? 'Detalle de producto'} />
+      </Helmet>
+      <button type="button" className="btn btn-link text-decoration-none d-inline-flex align-items-center gap-2 mb-3" onClick={handleGoBack}>
+        <FiArrowLeft aria-hidden="true" /> Volver al listado
+      </button>
+      <div className="row g-4">
+        <div className="col-md-6">
+          <img src={product.image} alt={product.title} className="w-100" style={{ maxHeight: '400px', objectFit: 'contain' }} />
+        </div>
+        <div className="col-md-6 d-flex flex-column gap-3">
+          <span className="badge text-bg-dark text-uppercase d-inline-block" style={{ width: 'fit-content' }}>
+            {translateCategory(product.category)}
+          </span>
+          <h1 className="h4">{product.title}</h1>
+          <p>{product.description ?? 'Sin descripción disponible.'}</p>
+          <p className="h3">${Number(product.price).toFixed(2)}</p>
+          <button type="button" className="btn btn-gradient d-flex align-items-center gap-2" onClick={handleAddToCart}>
+            <FiShoppingCart aria-hidden="true" /> Añadir al carrito
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 

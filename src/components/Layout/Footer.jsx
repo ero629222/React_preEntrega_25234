@@ -1,10 +1,20 @@
 import React from 'react';
+import styled from 'styled-components';
+
+const StyledFooter = styled.footer`
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 1.5rem 0;
+  text-align: center;
+`;
 
 function Footer() {
   return (
-    <footer style={{ backgroundColor: '#f0f0f0', padding: '10px', textAlign: 'center' }}>
-      <p>&copy; {new Date().getFullYear()} Mi Proyecto eCommerce. Derechos Reservados.</p>
-    </footer>
+    <StyledFooter>
+      <small className="text-secondary">
+        &copy; {new Date().getFullYear()} LFC Store · Proyecto final React.
+      </small>
+    </StyledFooter>
   );
 }
 

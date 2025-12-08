@@ -1,16 +1,30 @@
 import React from 'react';
+import styled from 'styled-components';
 import Header from './Header';
 import Footer from './Footer';
 
-function Layout({ children, isAuthenticated, onLogout }) {
+const Wrapper = styled.div`
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+`;
+
+const Main = styled.main`
+  flex-grow: 1;
+  padding: clamp(1rem, 2vw, 2rem);
+`;
+
+function Layout({ children }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Header isAuthenticated={isAuthenticated} onLogout={onLogout} />
-      <main style={{ flexGrow: 1, padding: '20px' }}>
-        {children}
-      </main>
+    <Wrapper>
+      <Header />
+      <Main>
+        <div className="container">
+          {children}
+        </div>
+      </Main>
       <Footer />
-    </div>
+    </Wrapper>
   );
 }
 
